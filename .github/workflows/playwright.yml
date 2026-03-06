@@ -1,0 +1,41 @@
+name: Playwright Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out source code
+      - uses: actions/checkout@v4
+
+      # Step 2: Set up Node.js
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Step 3: Install project dependencies
+      - name: Install dependencies
+        run: npm ci
+
+      # Step 4: Install Playwright browsers
+      - name: Install Playwright Browsers
+        run: npx playwright install --with-deps
+
+      # Step 5: Run ALL tests
+      - name: Run Playwright tests
+        run: npx playwright test
+
+      # Step 6: Upload HTML report as artifact
+      - uses: actions/upload-artifact@v4
+        if: always()  # upload even if tests fail
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30

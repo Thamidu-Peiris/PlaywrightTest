@@ -1,0 +1,17 @@
+{
+  "name": "playwright-demo",
+  "version": "1.0.0",
+  "description": "Part 4 Demonstration — Playwright Testing: 4 Key Features",
+  "scripts": {
+    "test": "npx playwright test",
+    "test:headed": "npx playwright test --headed",
+    "test:ui": "npx playwright test --ui",
+    "test:assertions": "npx playwright test tests/assertions.spec.js --headed",
+    "test:fixtures": "npx playwright test tests/fixtures.spec.js --headed",
+    "test:mocking": "npx playwright test tests/mocking.spec.js --headed",
+    "report": "npx playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.0"
+  }
+}

@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playwright Testing — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --accent: #00d4aa;
+    --accent2: #7c6dfa;
+    --accent3: #ff6b6b;
+    --accent4: #f7c948;
+    --text: #e2e8f0;
+    --text-muted: #64748b;
+    --border: #1e2d40;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    overflow: hidden;
+    padding: 80px 40px 60px;
+    background: linear-gradient(135deg, #0a0e1a 0%, #0d1b2a 50%, #0a0e1a 100%);
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,212,170,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 20% 100%, rgba(124,109,250,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,212,170,0.12);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--text-muted);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto 32px;
+  }
+
+  .feature-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+  }
+
+  .pill.green { border-color: rgba(0,212,170,0.4); color: var(--accent); }
+  .pill.purple { border-color: rgba(124,109,250,0.4); color: var(--accent2); }
+  .pill.red { border-color: rgba(255,107,107,0.4); color: var(--accent3); }
+  .pill.yellow { border-color: rgba(247,201,72,0.4); color: var(--accent4); }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── TOC ── */
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 48px auto;
+    max-width: 1100px;
+    margin-left: 24px;
+    margin-right: 24px;
+  }
+
+  .toc h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    transition: all 0.2s;
+    border: 1px solid transparent;
+  }
+
+  .toc-item:hover {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .toc-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(0,212,170,0.1);
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* ── SECTIONS ── */
+  section {
+    padding: 56px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  section + section {
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, rgba(0,212,170,0.3), transparent);
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 32px 0 12px;
+    color: var(--text);
+  }
+
+  h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin: 20px 0 8px;
+  }
+
+  p { margin-bottom: 14px; color: var(--text-muted); }
+
+  strong { color: var(--text); }
+
+  /* ── STEP CARDS ── */
+  .steps {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 20px;
+    align-items: start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .step:hover { border-color: rgba(0,212,170,0.3); }
+
+  .step-num {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(0,212,170,0.15), rgba(0,212,170,0.05));
+    border: 1px solid rgba(0,212,170,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .step-content h3 { margin-top: 4px; margin-bottom: 8px; font-size: 1rem; }
+  .step-content p { margin-bottom: 0; font-size: 13px; }
+
+  /* ── CODE BLOCKS ── */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(255,255,255,0.03);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .code-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+  }
+
+  .code-lang {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(0,212,170,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  pre {
+    padding: 20px;
+    overflow-x: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #c9d1d9;
+  }
+
+  .kw { color: #ff7b72; }
+  .fn { color: #d2a8ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; font-style: italic; }
+  .num { color: #79c0ff; }
+  .var { color: #ffa657; }
+  .op { color: #ff7b72; }
+  .tag { color: #7ee787; }
+  .attr { color: #79c0ff; }
+
+  /* ── FEATURE CARDS ── */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .feature-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .feature-card.green::before { background: var(--accent); }
+  .feature-card.purple::before { background: var(--accent2); }
+  .feature-card.red::before { background: var(--accent3); }
+  .feature-card.yellow::before { background: var(--accent4); }
+
+  .feature-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255,255,255,0.1);
+  }
+
+  .feature-icon {
+    font-size: 1.8rem;
+    margin-bottom: 14px;
+  }
+
+  .feature-card h3 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+    color: #fff;
+  }
+
+  .feature-card p {
+    font-size: 12.5px;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  /* ── MEMBER DEMOS ── */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(480px, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+  }
+
+  .demo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .demo-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .demo-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .demo-avatar.m1 { background: rgba(0,212,170,0.15); border: 1px solid rgba(0,212,170,0.3); }
+  .demo-avatar.m2 { background: rgba(124,109,250,0.15); border: 1px solid rgba(124,109,250,0.3); }
+  .demo-avatar.m3 { background: rgba(255,107,107,0.15); border: 1px solid rgba(255,107,107,0.3); }
+  .demo-avatar.m4 { background: rgba(247,201,72,0.15); border: 1px solid rgba(247,201,72,0.3); }
+
+  .demo-meta h3 { margin: 0 0 3px; font-size: 0.95rem; color: #fff; }
+  .demo-meta span {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .m1 span, .badge-m1 { color: var(--accent); }
+  .m2 span, .badge-m2 { color: var(--accent2); }
+  .m3 span, .badge-m3 { color: var(--accent3); }
+  .m4 span, .badge-m4 { color: var(--accent4); }
+
+  .demo-body { padding: 20px 24px 24px; }
+  .demo-body p { font-size: 13px; margin-bottom: 14px; }
+
+  /* ── ONLINE TOOLS ── */
+  .tool-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+
+  .tool-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .tool-icon {
+    font-size: 1.5rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tool-info h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 4px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tool-info p { font-size: 12px; margin: 0; }
+
+  .tool-url {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    background: rgba(0,212,170,0.08);
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+
+  /* ── WORKFLOW DIAGRAM ── */
+  .workflow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 28px 0;
+    overflow-x: auto;
+    padding: 4px 0;
+  }
+
+  .wf-step {
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 18px;
+    text-align: center;
+    min-width: 110px;
+  }
+
+  .wf-step .wf-icon { font-size: 1.3rem; margin-bottom: 6px; }
+  .wf-step .wf-label { font-size: 11px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+  .wf-arrow {
+    color: var(--accent);
+    font-size: 1.2rem;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin: 20px 0;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .callout.info {
+    background: rgba(0,212,170,0.06);
+    border: 1px solid rgba(0,212,170,0.2);
+  }
+
+  .callout.warn {
+    background: rgba(247,201,72,0.06);
+    border: 1px solid rgba(247,201,72,0.2);
+  }
+
+  .callout.tip {
+    background: rgba(124,109,250,0.06);
+    border: 1px solid rgba(124,109,250,0.2);
+  }
+
+  .callout-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+  .callout-body { font-size: 13px; color: var(--text-muted); }
+  .callout-body strong { color: var(--text); display: block; margin-bottom: 3px; }
+
+  /* ── COMPARISON TABLE ── */
+  .table-wrap { overflow-x: auto; margin: 20px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--accent);
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text-muted);
+    vertical-align: top;
+  }
+
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  td:first-child { color: var(--text); font-weight: 500; }
+
+  .check { color: var(--accent); }
+  .cross { color: var(--accent3); }
+
+  /* ── CI/CD YAML ── */
+  .yaml-kw { color: #ff7b72; }
+  .yaml-val { color: #a5d6ff; }
+  .yaml-str { color: #a5d6ff; }
+  .yaml-cm { color: #8b949e; font-style: italic; }
+  .yaml-key { color: #7ee787; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 24px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  @media (max-width: 640px) {
+    header { padding: 48px 20px 40px; }
+    .demo-grid { grid-template-columns: 1fr; }
+    .toc { margin: 24px 12px; padding: 20px; }
+    section { padding: 40px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="badge">Part 4 — Demonstration Requirements</div>
+  <h1>Playwright Testing<br>Complete Guide</h1>
+  <p>From initial setup to full test execution — covering all 4 key features for group demonstration</p>
+  <div class="feature-pills">
+    <span class="pill green">✓ Assertions</span>
+    <span class="pill purple">✓ Fixtures & Setup/Teardown</span>
+    <span class="pill red">✓ Mocking & Stubbing</span>
+    <span class="pill yellow">✓ CI/CD Integration</span>
+  </div>
+</header>
+
+<!-- ── TOC ── -->
+<div class="toc">
+  <h2>📋 Table of Contents</h2>
+  <div class="toc-grid">
+    <a href="#intro" class="toc-item"><span class="toc-num">1</span> What is Playwright?</a>
+    <a href="#online" class="toc-item"><span class="toc-num">2</span> Online Tools to Try</a>
+    <a href="#setup" class="toc-item"><span class="toc-num">3</span> Installation & Setup</a>
+    <a href="#first-test" class="toc-item"><span class="toc-num">4</span> Writing First Test</a>
+    <a href="#member1" class="toc-item"><span class="toc-num">5</span> Member 1: Assertions</a>
+    <a href="#member2" class="toc-item"><span class="toc-num">6</span> Member 2: Fixtures</a>
+    <a href="#member3" class="toc-item"><span class="toc-num">7</span> Member 3: Mocking</a>
+    <a href="#member4" class="toc-item"><span class="toc-num">8</span> Member 4: CI/CD</a>
+    <a href="#workflow" class="toc-item"><span class="toc-num">9</span> Full Workflow</a>
+    <a href="#reporting" class="toc-item"><span class="toc-num">10</span> Test Reporting</a>
+  </div>
+</div>
+
+<!-- ── SECTION 1: WHAT IS PLAYWRIGHT ── -->
+<section id="intro">
+  <div class="section-label">01 — Overview</div>
+  <h2>What is Playwright?</h2>
+  <p>Playwright is an open-source end-to-end testing framework by Microsoft. It lets you automate real browser interactions across <strong>Chromium, Firefox, and WebKit</strong> using a single API.</p>
+
+  <div class="feature-grid">
+    <div class="feature-card green">
+      <div class="feature-icon">🌐</div>
+      <h3>Cross-Browser</h3>
+      <p>Test on Chrome, Firefox, Safari (WebKit), and Edge from one codebase. No extra configuration needed.</p>
+    </div>
+    <div class="feature-card purple">
+      <div class="feature-icon">⚡</div>
+      <h3>Auto-Wait</h3>
+      <p>Playwright automatically waits for elements to be actionable before clicking — no manual sleeps required.</p>
+    </div>
+    <div class="feature-card red">
+      <div class="feature-icon">📸</div>
+      <h3>Screenshots & Video</h3>
+      <p>Capture screenshots, record full video of test runs, and generate detailed HTML reports automatically.</p>
+    </div>
+    <div class="feature-card yellow">
+      <div class="feature-icon">🔧</div>
+      <h3>API Testing</h3>
+      <p>Test REST APIs directly alongside UI tests. Mock network requests and intercept responses with ease.</p>
+    </div>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>Why Playwright over Selenium/Cypress?</strong>
+      Playwright supports all modern browsers natively, runs tests in parallel out of the box, has built-in network mocking, and provides richer assertions with the <code>expect()</code> library.
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 2: ONLINE TOOLS ── -->
+<section id="online">
+  <div class="section-label">02 — Online Access</div>
+  <h2>Run Playwright Online</h2>
+  <p>No installation needed — practice directly in the browser using these platforms:</p>
+
+  <div class="tool-list">
+    <div class="tool-item">
+      <div class="tool-icon">🎮</div>
+      <div class="tool-info">
+        <h4>Playwright.dev Playground</h4>
+        <p>Official interactive demo. Run live Playwright scripts right in your browser without any setup.</p>
+        <a class="tool-url" href="#">playwright.dev/playground</a>
+      </div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-icon">💻</div>
+      <div class="tool-info">
+        <h4>StackBlitz / CodeSandbox</h4>
+        <p>Create a Node.js project online and install Playwright via npm. Full terminal access included.</p>
+        <a class="tool-url" href="#">stackblitz.com</a>
+      </div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-icon">🐙</div>
+      <div class="tool-info">
+        <h4>GitHub Codespaces</h4>
+        <p>Open any repo in a cloud VS Code environment. Run full Playwright tests with browser rendering.</p>
+        <a class="tool-url" href="#">github.com/codespaces</a>
+      </div>
+    </div>
+    <div class="tool-item">
+      <div class="tool-icon">🔴</div>
+      <div class="tool-info">
+        <h4>Replit</h4>
+        <p>Free online IDE with Node.js support. Install Playwright, write tests, and run them in the shell.</p>
+        <a class="tool-url" href="#">replit.com</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <strong>Best for demonstrations:</strong>
+      GitHub Codespaces is the most reliable for group demos — it gives each member a full Linux environment with VS Code, terminal, and browser previews all in the cloud. Just open your repo and run <code>npx playwright test</code>.
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 3: SETUP ── -->
+<section id="setup">
+  <div class="section-label">03 — Installation</div>
+  <h2>Setup & Installation</h2>
+  <p>Follow these steps to go from zero to running your first test:</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <h3>Prerequisites — Node.js</h3>
+        <p>Ensure Node.js v18+ is installed. Check with <code>node --version</code> and <code>npm --version</code> in your terminal.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <h3>Initialize Project</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">terminal</span>
+            <span class="code-lang">BASH</span>
+          </div>
+          <pre><span class="cm"># Create new project folder</span>
+mkdir my-playwright-tests
+<span class="kw">cd</span> my-playwright-tests
+
+<span class="cm"># Initialize npm project</span>
+npm init -y</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <h3>Install Playwright</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">terminal</span>
+            <span class="code-lang">BASH</span>
+          </div>
+          <pre><span class="cm"># Install Playwright with test runner</span>
+npm init playwright@latest
+
+<span class="cm"># This command will ask you:</span>
+<span class="cm"># ✓ TypeScript or JavaScript? → JavaScript</span>
+<span class="cm"># ✓ Where to put tests? → tests</span>
+<span class="cm"># ✓ Add GitHub Actions CI? → Yes</span>
+<span class="cm"># ✓ Install Playwright browsers? → Yes</span></pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <h3>Verify Installation</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">terminal</span>
+            <span class="code-lang">BASH</span>
+          </div>
+          <pre><span class="cm"># Run the example test that comes with Playwright</span>
+npx playwright test
+
+<span class="cm"># Open HTML report in browser</span>
+npx playwright show-report
+
+<span class="cm"># Run in headed mode (see the browser)</span>
+npx playwright test --headed</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <h3>Project Structure After Setup</h3>
+        <div class="code-block">
+          <div class="code-header">
+            <span class="code-title">project structure</span>
+            <span class="code-lang">TREE</span>
+          </div>
+          <pre>my-playwright-tests/
+├── <span class="tag">tests/</span>
+│   └── example.spec.js      <span class="cm"># Sample test file</span>
+├── <span class="tag">tests-examples/</span>
+│   └── demo-todo-app.spec.js
+├── <span class="tag">.github/workflows/</span>
+│   └── playwright.yml       <span class="cm"># CI/CD pipeline</span>
+├── playwright.config.js     <span class="cm"># Configuration file</span>
+└── package.json</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 4: FIRST TEST ── -->
+<section id="first-test">
+  <div class="section-label">04 — First Test</div>
+  <h2>Writing Your First Test</h2>
+  <p>Create <code>tests/my-first.spec.js</code> and write a basic navigation test:</p>
+
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">tests/my-first.spec.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="cm">// Basic test — navigate and check title</span>
+<span class="fn">test</span>(<span class="str">'homepage has correct title'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+  <span class="cm">// Go to a website</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://playwright.dev'</span>);
+
+  <span class="cm">// Assert the title contains 'Playwright'</span>
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveTitle</span>(<span class="str">/Playwright/</span>);
+});
+
+<span class="cm">// Test user interaction</span>
+<span class="fn">test</span>(<span class="str">'can click get started link'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://playwright.dev'</span>);
+
+  <span class="cm">// Click the link</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">getByRole</span>(<span class="str">'link'</span>, { <span class="var">name</span>: <span class="str">'Get started'</span> }).<span class="fn">click</span>();
+
+  <span class="cm">// Assert we're on the correct page</span>
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveURL</span>(<span class="str">/.*intro/</span>);
+});</pre>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">🚀</div>
+    <div class="callout-body">
+      <strong>Run the test:</strong>
+      <code>npx playwright test tests/my-first.spec.js --headed</code> — the <code>--headed</code> flag opens a visible browser window so you can watch the test execute live.
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 5: MEMBER 1 — ASSERTIONS ── -->
+<section id="member1">
+  <div class="section-label">05 — Member 1</div>
+  <h2>Feature: Assertions</h2>
+  <p>Assertions verify that your application behaves as expected. Playwright uses the <strong>expect()</strong> API with powerful web-specific matchers.</p>
+
+  <h3>Common Assertion Types</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Assertion</th>
+          <th>What It Checks</th>
+          <th>Example Use Case</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>toHaveTitle()</td><td>Page title matches</td><td>Landing page SEO check</td></tr>
+        <tr><td>toHaveURL()</td><td>Current URL matches</td><td>After navigation/redirect</td></tr>
+        <tr><td>toBeVisible()</td><td>Element is visible on screen</td><td>Modal appeared after click</td></tr>
+        <tr><td>toHaveText()</td><td>Element contains text</td><td>Success message shown</td></tr>
+        <tr><td>toHaveValue()</td><td>Input field has value</td><td>Form pre-filled correctly</td></tr>
+        <tr><td>toBeEnabled()</td><td>Button/input is not disabled</td><td>Submit button active</td></tr>
+        <tr><td>toHaveCount()</td><td>Number of elements found</td><td>List has correct items</td></tr>
+        <tr><td>toHaveAttribute()</td><td>Element has HTML attribute</td><td>Image has alt text</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Full Assertion Demo</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">tests/assertions.spec.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="fn">test</span>.<span class="fn">describe</span>(<span class="str">'Assertion Examples'</span>, () => {
+
+  <span class="fn">test</span>(<span class="str">'1. Page-level assertions'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
+
+    <span class="cm">// Check page title</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveTitle</span>(<span class="str">'Example Domain'</span>);
+
+    <span class="cm">// Check URL</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveURL</span>(<span class="str">'https://example.com/'</span>);
+  });
+
+  <span class="fn">test</span>(<span class="str">'2. Element visibility assertions'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
+
+    <span class="cm">// Check heading is visible</span>
+    <span class="kw">const</span> <span class="var">heading</span> = <span class="var">page</span>.<span class="fn">getByRole</span>(<span class="str">'heading'</span>, { <span class="var">level</span>: <span class="num">1</span> });
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">heading</span>).<span class="fn">toBeVisible</span>();
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">heading</span>).<span class="fn">toHaveText</span>(<span class="str">'Example Domain'</span>);
+  });
+
+  <span class="fn">test</span>(<span class="str">'3. Form input assertions'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://demo.playwright.dev/todomvc'</span>);
+
+    <span class="cm">// Type in the todo input</span>
+    <span class="kw">const</span> <span class="var">input</span> = <span class="var">page</span>.<span class="fn">getByPlaceholder</span>(<span class="str">'What needs to be done?'</span>);
+    <span class="kw">await</span> <span class="var">input</span>.<span class="fn">fill</span>(<span class="str">'Buy groceries'</span>);
+
+    <span class="cm">// Assert input has the value we typed</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">input</span>).<span class="fn">toHaveValue</span>(<span class="str">'Buy groceries'</span>);
+  });
+
+  <span class="fn">test</span>(<span class="str">'4. Count assertion — todo list'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://demo.playwright.dev/todomvc'</span>);
+
+    <span class="cm">// Add 3 todos</span>
+    <span class="kw">const</span> <span class="var">input</span> = <span class="var">page</span>.<span class="fn">getByPlaceholder</span>(<span class="str">'What needs to be done?'</span>);
+    <span class="kw">for</span> (<span class="kw">const</span> <span class="var">todo</span> <span class="kw">of</span> [<span class="str">'Task 1'</span>, <span class="str">'Task 2'</span>, <span class="str">'Task 3'</span>]) {
+      <span class="kw">await</span> <span class="var">input</span>.<span class="fn">fill</span>(<span class="var">todo</span>);
+      <span class="kw">await</span> <span class="var">input</span>.<span class="fn">press</span>(<span class="str">'Enter'</span>);
+    }
+
+    <span class="cm">// Assert exactly 3 items in the list</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByRole</span>(<span class="str">'listitem'</span>)).<span class="fn">toHaveCount</span>(<span class="num">3</span>);
+  });
+
+  <span class="fn">test</span>(<span class="str">'5. Negative assertion (not visible)'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://demo.playwright.dev/todomvc'</span>);
+
+    <span class="cm">// The footer should NOT be visible when no todos exist</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">locator</span>(<span class="str">'.footer'</span>)).<span class="fn">not</span>.<span class="fn">toBeVisible</span>();
+  });
+
+});</pre>
+  </div>
+</section>
+
+<!-- ── SECTION 6: MEMBER 2 — FIXTURES ── -->
+<section id="member2">
+  <div class="section-label">06 — Member 2</div>
+  <h2>Feature: Fixtures & Setup/Teardown</h2>
+  <p>Fixtures are Playwright's way to set up and tear down test state. They replace repetitive beforeEach/afterEach blocks and enable dependency injection.</p>
+
+  <h3>Built-in Fixtures</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">tests/fixtures-builtin.spec.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="cm">// Playwright provides: page, browser, context, browserName</span>
+<span class="fn">test</span>(<span class="str">'uses built-in page fixture'</span>, <span class="kw">async</span> ({ <span class="var">page</span>, <span class="var">browserName</span> }) => {
+  <span class="var">console</span>.<span class="fn">log</span>(<span class="str">`Running on: <span class="kw">${browserName}</span>`</span>); <span class="cm">// chromium / firefox / webkit</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveTitle</span>(<span class="str">'Example Domain'</span>);
+});</pre>
+  </div>
+
+  <h3>beforeEach / afterEach (Classic Hooks)</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">tests/hooks.spec.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="fn">test</span>.<span class="fn">describe</span>(<span class="str">'Todo App Tests'</span>, () => {
+
+  <span class="cm">// SETUP: runs before EACH test in this describe block</span>
+  <span class="fn">test</span>.<span class="fn">beforeEach</span>(<span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://demo.playwright.dev/todomvc'</span>);
+    <span class="cm">// Pre-populate: add a default todo</span>
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">getByPlaceholder</span>(<span class="str">'What needs to be done?'</span>).<span class="fn">fill</span>(<span class="str">'Default task'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">keyboard</span>.<span class="fn">press</span>(<span class="str">'Enter'</span>);
+  });
+
+  <span class="cm">// TEARDOWN: runs after EACH test</span>
+  <span class="fn">test</span>.<span class="fn">afterEach</span>(<span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="cm">// Screenshot on completion</span>
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">screenshot</span>({ <span class="var">path</span>: <span class="str">'test-results/after-test.png'</span> });
+  });
+
+  <span class="fn">test</span>(<span class="str">'default task is visible'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByText</span>(<span class="str">'Default task'</span>)).<span class="fn">toBeVisible</span>();
+  });
+
+  <span class="fn">test</span>(<span class="str">'can add another task'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">getByPlaceholder</span>(<span class="str">'What needs to be done?'</span>).<span class="fn">fill</span>(<span class="str">'New task'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">keyboard</span>.<span class="fn">press</span>(<span class="str">'Enter'</span>);
+    <span class="cm">// Both the default and new task should exist (count = 2)</span>
+    <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByRole</span>(<span class="str">'listitem'</span>)).<span class="fn">toHaveCount</span>(<span class="num">2</span>);
+  });
+});</pre>
+  </div>
+
+  <h3>Custom Fixtures (Advanced)</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">fixtures/my-fixtures.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>: <span class="var">base</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="cm">// Extend base test with custom fixtures</span>
+<span class="kw">const</span> <span class="var">test</span> = <span class="var">base</span>.<span class="fn">extend</span>({
+
+  <span class="cm">// Custom fixture: auto-logs in before every test</span>
+  <span class="fn">loggedInPage</span>: <span class="kw">async</span> ({ <span class="var">page</span> }, <span class="var">use</span>) => {
+    <span class="cm">// SETUP</span>
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://myapp.com/login'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">fill</span>(<span class="str">'#username'</span>, <span class="str">'testuser'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">fill</span>(<span class="str">'#password'</span>, <span class="str">'testpass'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">click</span>(<span class="str">'button[type=submit]'</span>);
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">waitForURL</span>(<span class="str">'**/dashboard'</span>);
+
+    <span class="cm">// USE (hand control to the test)</span>
+    <span class="kw">await</span> <span class="fn">use</span>(<span class="var">page</span>);
+
+    <span class="cm">// TEARDOWN (runs after the test)</span>
+    <span class="kw">await</span> <span class="var">page</span>.<span class="fn">click</span>(<span class="str">'#logout-btn'</span>);
+  },
+});
+
+<span class="cm">// Use the custom fixture — login is handled automatically</span>
+<span class="var">test</span>(<span class="str">'dashboard shows user name'</span>, <span class="kw">async</span> ({ <span class="var">loggedInPage</span> }) => {
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">loggedInPage</span>.<span class="fn">getByText</span>(<span class="str">'Welcome, testuser'</span>)).<span class="fn">toBeVisible</span>();
+});
+
+<span class="fn">module</span>.<span class="var">exports</span> = { <span class="var">test</span>, <span class="var">expect</span> };</pre>
+  </div>
+</section>
+
+<!-- ── SECTION 7: MEMBER 3 — MOCKING ── -->
+<section id="member3">
+  <div class="section-label">07 — Member 3</div>
+  <h2>Feature: Mocking & Network Interception</h2>
+  <p>Playwright can intercept, modify, or block any network request — making it easy to test edge cases without a real backend.</p>
+
+  <h3>Mock API Response</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">tests/mocking.spec.js</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">test</span>, <span class="var">expect</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="fn">test</span>(<span class="str">'1. Mock API response with fake data'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+
+  <span class="cm">// Intercept GET /api/users and return fake data</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">route</span>(<span class="str">'**/api/users'</span>, <span class="kw">async</span> (<span class="var">route</span>) => {
+    <span class="kw">await</span> <span class="var">route</span>.<span class="fn">fulfill</span>({
+      <span class="var">status</span>: <span class="num">200</span>,
+      <span class="var">contentType</span>: <span class="str">'application/json'</span>,
+      <span class="var">body</span>: <span class="var">JSON</span>.<span class="fn">stringify</span>([
+        { <span class="var">id</span>: <span class="num">1</span>, <span class="var">name</span>: <span class="str">'Alice Mock'</span> },
+        { <span class="var">id</span>: <span class="num">2</span>, <span class="var">name</span>: <span class="str">'Bob Mock'</span> }
+      ])
+    });
+  });
+
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://myapp.com/users'</span>);
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByText</span>(<span class="str">'Alice Mock'</span>)).<span class="fn">toBeVisible</span>();
+});
+
+<span class="fn">test</span>(<span class="str">'2. Simulate server error (500)'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+
+  <span class="cm">// Force an API error to test error handling UI</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">route</span>(<span class="str">'**/api/data'</span>, <span class="kw">async</span> (<span class="var">route</span>) => {
+    <span class="kw">await</span> <span class="var">route</span>.<span class="fn">fulfill</span>({
+      <span class="var">status</span>: <span class="num">500</span>,
+      <span class="var">body</span>: <span class="str">'Internal Server Error'</span>
+    });
+  });
+
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://myapp.com/dashboard'</span>);
+  <span class="cm">// App should show an error message</span>
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByText</span>(<span class="str">'Something went wrong'</span>)).<span class="fn">toBeVisible</span>();
+});
+
+<span class="fn">test</span>(<span class="str">'3. Block image/ad requests'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+
+  <span class="cm">// Block all image requests for faster tests</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">route</span>(<span class="str">'**/*.{png,jpg,jpeg,gif,svg}'</span>, (<span class="var">route</span>) => {
+    <span class="var">route</span>.<span class="fn">abort</span>();
+  });
+
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://example.com'</span>);
+  <span class="cm">// Page still loads, just without images</span>
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>).<span class="fn">toHaveTitle</span>(<span class="str">'Example Domain'</span>);
+});
+
+<span class="fn">test</span>(<span class="str">'4. Modify response (stubbing)'</span>, <span class="kw">async</span> ({ <span class="var">page</span> }) => {
+
+  <span class="cm">// Get real response, then modify it</span>
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">route</span>(<span class="str">'**/api/profile'</span>, <span class="kw">async</span> (<span class="var">route</span>) => {
+    <span class="kw">const</span> <span class="var">response</span> = <span class="kw">await</span> <span class="var">route</span>.<span class="fn">fetch</span>();       <span class="cm">// call real API</span>
+    <span class="kw">const</span> <span class="var">json</span> = <span class="kw">await</span> <span class="var">response</span>.<span class="fn">json</span>();
+    <span class="var">json</span>.<span class="var">role</span> = <span class="str">'admin'</span>;                          <span class="cm">// override role</span>
+    <span class="kw">await</span> <span class="var">route</span>.<span class="fn">fulfill</span>({ <span class="var">json</span> });               <span class="cm">// return modified</span>
+  });
+
+  <span class="kw">await</span> <span class="var">page</span>.<span class="fn">goto</span>(<span class="str">'https://myapp.com/profile'</span>);
+  <span class="kw">await</span> <span class="fn">expect</span>(<span class="var">page</span>.<span class="fn">getByText</span>(<span class="str">'Admin Panel'</span>)).<span class="fn">toBeVisible</span>();
+});</pre>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">💡</div>
+    <div class="callout-body">
+      <strong>When to use mocking:</strong>
+      Use <code>page.route()</code> to simulate network conditions your real backend can't easily replicate — like timeouts, 404s, 500 errors, empty states, and edge-case data formats.
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 8: MEMBER 4 — CI/CD ── -->
+<section id="member4">
+  <div class="section-label">08 — Member 4</div>
+  <h2>Feature: CI/CD Integration</h2>
+  <p>Playwright runs seamlessly in GitHub Actions, GitLab CI, Jenkins, and other pipelines — running headless tests on every push.</p>
+
+  <h3>GitHub Actions Workflow</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">.github/workflows/playwright.yml</span>
+      <span class="code-lang">YAML</span>
+    </div>
+    <pre><span class="yaml-key">name</span>: <span class="yaml-val">Playwright Tests</span>
+
+<span class="yaml-key">on</span>:
+  <span class="yaml-key">push</span>:
+    <span class="yaml-key">branches</span>: [ <span class="yaml-str">main</span>, <span class="yaml-str">develop</span> ]
+  <span class="yaml-key">pull_request</span>:
+    <span class="yaml-key">branches</span>: [ <span class="yaml-str">main</span> ]
+
+<span class="yaml-key">jobs</span>:
+  <span class="yaml-key">test</span>:
+    <span class="yaml-key">timeout-minutes</span>: <span class="yaml-val">60</span>
+    <span class="yaml-key">runs-on</span>: <span class="yaml-val">ubuntu-latest</span>
+
+    <span class="yaml-key">steps</span>:
+      <span class="yaml-cm"># Step 1: Check out source code</span>
+      - <span class="yaml-key">uses</span>: <span class="yaml-val">actions/checkout@v4</span>
+
+      <span class="yaml-cm"># Step 2: Set up Node.js</span>
+      - <span class="yaml-key">uses</span>: <span class="yaml-val">actions/setup-node@v4</span>
+        <span class="yaml-key">with</span>:
+          <span class="yaml-key">node-version</span>: <span class="yaml-str">'20'</span>
+
+      <span class="yaml-cm"># Step 3: Install project dependencies</span>
+      - <span class="yaml-key">name</span>: <span class="yaml-val">Install dependencies</span>
+        <span class="yaml-key">run</span>: <span class="yaml-val">npm ci</span>
+
+      <span class="yaml-cm"># Step 4: Install Playwright browsers</span>
+      - <span class="yaml-key">name</span>: <span class="yaml-val">Install Playwright Browsers</span>
+        <span class="yaml-key">run</span>: <span class="yaml-val">npx playwright install --with-deps</span>
+
+      <span class="yaml-cm"># Step 5: Run ALL tests</span>
+      - <span class="yaml-key">name</span>: <span class="yaml-val">Run Playwright tests</span>
+        <span class="yaml-key">run</span>: <span class="yaml-val">npx playwright test</span>
+
+      <span class="yaml-cm"># Step 6: Upload HTML report as artifact</span>
+      - <span class="yaml-key">uses</span>: <span class="yaml-val">actions/upload-artifact@v4</span>
+        <span class="yaml-key">if</span>: <span class="yaml-val">always()</span>  <span class="yaml-cm"># upload even if tests fail</span>
+        <span class="yaml-key">with</span>:
+          <span class="yaml-key">name</span>: <span class="yaml-val">playwright-report</span>
+          <span class="yaml-key">path</span>: <span class="yaml-val">playwright-report/</span>
+          <span class="yaml-key">retention-days</span>: <span class="yaml-val">30</span></pre>
+  </div>
+
+  <h3>Running Tests in Parallel (CI Optimization)</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">playwright.config.js — sharding across CI machines</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="kw">const</span> { <span class="var">defineConfig</span>, <span class="var">devices</span> } = <span class="fn">require</span>(<span class="str">'@playwright/test'</span>);
+
+<span class="fn">module</span>.<span class="var">exports</span> = <span class="fn">defineConfig</span>({
+  <span class="var">testDir</span>: <span class="str">'./tests'</span>,
+  <span class="var">fullyParallel</span>: <span class="kw">true</span>,         <span class="cm">// all tests run in parallel</span>
+  <span class="var">retries</span>: <span class="var">process</span>.<span class="var">env</span>.<span class="var">CI</span> ? <span class="num">2</span> : <span class="num">0</span>,  <span class="cm">// retry failures in CI</span>
+  <span class="var">workers</span>: <span class="var">process</span>.<span class="var">env</span>.<span class="var">CI</span> ? <span class="num">4</span> : <span class="kw">undefined</span>,
+
+  <span class="var">reporter</span>: [
+    [<span class="str">'html'</span>],          <span class="cm">// visual HTML report</span>
+    [<span class="str">'github'</span>],        <span class="cm">// annotations in GitHub PR</span>
+    [<span class="str">'list'</span>]           <span class="cm">// console output</span>
+  ],
+
+  <span class="var">use</span>: {
+    <span class="var">baseURL</span>: <span class="str">'https://myapp.com'</span>,
+    <span class="var">screenshot</span>: <span class="str">'only-on-failure'</span>,
+    <span class="var">video</span>: <span class="str">'retain-on-failure'</span>,
+    <span class="var">trace</span>: <span class="str">'on-first-retry'</span>,
+  },
+
+  <span class="cm">// Test on multiple browsers</span>
+  <span class="var">projects</span>: [
+    { <span class="var">name</span>: <span class="str">'chromium'</span>, <span class="var">use</span>: { ...<span class="var">devices</span>[<span class="str">'Desktop Chrome'</span>] } },
+    { <span class="var">name</span>: <span class="str">'firefox'</span>,  <span class="var">use</span>: { ...<span class="var">devices</span>[<span class="str">'Desktop Firefox'</span>] } },
+    { <span class="var">name</span>: <span class="str">'webkit'</span>,   <span class="var">use</span>: { ...<span class="var">devices</span>[<span class="str">'Desktop Safari'</span>] } },
+    { <span class="var">name</span>: <span class="str">'Mobile Chrome'</span>, <span class="var">use</span>: { ...<span class="var">devices</span>[<span class="str">'Pixel 7'</span>] } },
+  ],
+});</pre>
+  </div>
+
+  <div class="callout warn">
+    <div class="callout-icon">⚠️</div>
+    <div class="callout-body">
+      <strong>Important for CI demos:</strong>
+      Always use <code>if: always()</code> on the upload-artifact step so you can see test reports even when tests fail. Without this, GitHub skips uploading on failure — making debugging much harder.
+    </div>
+  </div>
+</section>
+
+<!-- ── SECTION 9: WORKFLOW ── -->
+<section id="workflow">
+  <div class="section-label">09 — Full Workflow</div>
+  <h2>Complete Test Workflow</h2>
+  <p>Here's the full lifecycle from writing to reporting:</p>
+
+  <div class="workflow">
+    <div class="wf-step">
+      <div class="wf-icon">✍️</div>
+      <div class="wf-label">Write Tests</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-icon">🚀</div>
+      <div class="wf-label">npx playwright test</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-icon">🌐</div>
+      <div class="wf-label">Browsers Run</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-icon">✅</div>
+      <div class="wf-label">Pass / Fail</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-icon">📊</div>
+      <div class="wf-label">HTML Report</div>
+    </div>
+    <div class="wf-arrow">→</div>
+    <div class="wf-step">
+      <div class="wf-icon">🔁</div>
+      <div class="wf-label">CI/CD Push</div>
+    </div>
+  </div>
+
+  <h3>Key CLI Commands Reference</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">useful commands</span>
+      <span class="code-lang">BASH</span>
+    </div>
+    <pre><span class="cm"># Run all tests</span>
+npx playwright test
+
+<span class="cm"># Run a specific file</span>
+npx playwright test tests/assertions.spec.js
+
+<span class="cm"># Run only tests with "login" in their name</span>
+npx playwright test --grep login
+
+<span class="cm"># Run with visible browser window</span>
+npx playwright test --headed
+
+<span class="cm"># Debug mode — step through line by line</span>
+npx playwright test --debug
+
+<span class="cm"># Open Playwright UI (interactive test runner)</span>
+npx playwright test --ui
+
+<span class="cm"># Open HTML report</span>
+npx playwright show-report
+
+<span class="cm"># Record new tests with Codegen tool</span>
+npx playwright codegen https://example.com
+
+<span class="cm"># Run on specific browser only</span>
+npx playwright test --project=firefox</pre>
+  </div>
+</section>
+
+<!-- ── SECTION 10: REPORTING ── -->
+<section id="reporting">
+  <div class="section-label">10 — Reporting</div>
+  <h2>Test Reporting</h2>
+  <p>Playwright generates rich HTML reports with screenshots, video recordings, and step-by-step traces for debugging failures.</p>
+
+  <div class="feature-grid">
+    <div class="feature-card green">
+      <div class="feature-icon">📊</div>
+      <h3>HTML Reporter</h3>
+      <p>Beautiful visual report with test timeline, screenshots on failure, and video playback. Run: <code>npx playwright show-report</code></p>
+    </div>
+    <div class="feature-card purple">
+      <div class="feature-icon">🔍</div>
+      <h3>Trace Viewer</h3>
+      <p>Step through every DOM snapshot of a failed test. See exactly what the browser saw. Run: <code>npx playwright show-trace trace.zip</code></p>
+    </div>
+    <div class="feature-card red">
+      <div class="feature-icon">📋</div>
+      <h3>JUnit XML</h3>
+      <p>Export results in JUnit format for integration with Jenkins, Azure DevOps, or any CI system. Add <code>['junit']</code> to reporters config.</p>
+    </div>
+    <div class="feature-card yellow">
+      <div class="feature-icon">🎬</div>
+      <h3>Video on Failure</h3>
+      <p>Automatically record video of each test run. Configure <code>video: 'retain-on-failure'</code> in playwright.config.js.</p>
+    </div>
+  </div>
+
+  <h3>Configure Multiple Reporters</h3>
+  <div class="code-block">
+    <div class="code-header">
+      <span class="code-title">playwright.config.js — reporter setup</span>
+      <span class="code-lang">JAVASCRIPT</span>
+    </div>
+    <pre><span class="var">reporter</span>: [
+  [<span class="str">'html'</span>, { <span class="var">outputFolder</span>: <span class="str">'playwright-report'</span>, <span class="var">open</span>: <span class="str">'never'</span> }],
+  [<span class="str">'junit'</span>, { <span class="var">outputFile</span>: <span class="str">'results/junit-results.xml'</span> }],
+  [<span class="str">'json'</span>,  { <span class="var">outputFile</span>: <span class="str">'results/test-results.json'</span> }],
+  [<span class="str">'list'</span>]  <span class="cm">// live console output during run</span>
+],</pre>
+  </div>
+
+  <div class="callout info">
+    <div class="callout-icon">🎯</div>
+    <div class="callout-body">
+      <strong>Pro tip for demos:</strong>
+      Run <code>npx playwright test --ui</code> to open the interactive UI mode. This is perfect for live demonstrations — it shows a real-time test tree, lets you filter and re-run individual tests, and displays the browser side-by-side with the code.
+    </div>
+  </div>
+</section>
+
+<footer>
+  Playwright Testing Guide — Part 4: Demonstration Requirements &nbsp;·&nbsp; 4 Features Covered &nbsp;·&nbsp; Group Presentation Ready
+</footer>
+
+</body>
+</html>

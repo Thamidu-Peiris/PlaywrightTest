@@ -1,0 +1,202 @@
+<testsuites id="" name="" tests="28" failures="0" skipped="0" errors="0" time="33.879055">
+<testsuite name="mocking.spec.js" timestamp="2026-03-06T15:28:04.226Z" hostname="chromium" tests="7" failures="0" skipped="0" time="10.389" errors="0">
+<testcase name="Mock 1 — Return fake JSON data instead of real API" classname="mocking.spec.js" time="1.131">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/users — returning fake data
+✅ API returned 3 fake users instead of any real data
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 2 — Simulate 404 Not Found error" classname="mocking.spec.js" time="1.215">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/posts/9999 — returning 404
+✅ 404 error correctly simulated — no real request was made
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 3 — Simulate 500 Internal Server Error" classname="mocking.spec.js" time="1.222">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/data — returning 500
+✅ 500 server error simulated — app error handling can be tested
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 4 — Block image requests for faster page load" classname="mocking.spec.js" time="1.945">
+<system-out>
+<![CDATA[✅ Page loaded without images. Blocked 0 image request(s)
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 5 — Stub: intercept and override specific JSON fields" classname="mocking.spec.js" time="1.053">
+<system-out>
+<![CDATA[🔀 Stubbed: title changed from "Original Title from server" to "STUBBED TITLE — Modified by Playwright"
+✅ Response fields were stubbed — role elevated to "admin" for testing
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 6 — Spy: observe requests without intercepting" classname="mocking.spec.js" time="1.957">
+<system-out>
+<![CDATA[✅ Spied on 1 request(s) — no interception, just observation
+   Main request: GET https://example.com/ → 200
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 7 — Simulate network delay (slow connection)" classname="mocking.spec.js" time="1.866">
+<system-out>
+<![CDATA[⏱️  Adding 800ms artificial delay to /api/slow-endpoint
+✅ Response arrived after 888ms delay (expected ≥ 800ms)
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="mocking.spec.js" timestamp="2026-03-06T15:28:04.226Z" hostname="firefox" tests="7" failures="0" skipped="0" time="70.472" errors="0">
+<testcase name="Mock 1 — Return fake JSON data instead of real API" classname="mocking.spec.js" time="1.507">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/users — returning fake data
+✅ API returned 3 fake users instead of any real data
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 2 — Simulate 404 Not Found error" classname="mocking.spec.js" time="14.413">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/posts/9999 — returning 404
+✅ 404 error correctly simulated — no real request was made
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 3 — Simulate 500 Internal Server Error" classname="mocking.spec.js" time="9.889">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/data — returning 500
+✅ 500 server error simulated — app error handling can be tested
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 4 — Block image requests for faster page load" classname="mocking.spec.js" time="13.648">
+<system-out>
+<![CDATA[✅ Page loaded without images. Blocked 0 image request(s)
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 5 — Stub: intercept and override specific JSON fields" classname="mocking.spec.js" time="16.056">
+<system-out>
+<![CDATA[🔀 Stubbed: title changed from "Original Title from server" to "STUBBED TITLE — Modified by Playwright"
+✅ Response fields were stubbed — role elevated to "admin" for testing
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 6 — Spy: observe requests without intercepting" classname="mocking.spec.js" time="7.261">
+<system-out>
+<![CDATA[✅ Spied on 1 request(s) — no interception, just observation
+   Main request: GET https://example.com/ → 200
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 7 — Simulate network delay (slow connection)" classname="mocking.spec.js" time="7.698">
+<system-out>
+<![CDATA[⏱️  Adding 800ms artificial delay to /api/slow-endpoint
+✅ Response arrived after 1199ms delay (expected ≥ 800ms)
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="mocking.spec.js" timestamp="2026-03-06T15:28:04.226Z" hostname="webkit" tests="7" failures="0" skipped="0" time="10.563" errors="0">
+<testcase name="Mock 1 — Return fake JSON data instead of real API" classname="mocking.spec.js" time="0.575">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/users — returning fake data
+✅ API returned 3 fake users instead of any real data
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 2 — Simulate 404 Not Found error" classname="mocking.spec.js" time="0.603">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/posts/9999 — returning 404
+✅ 404 error correctly simulated — no real request was made
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 3 — Simulate 500 Internal Server Error" classname="mocking.spec.js" time="0.812">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/data — returning 500
+✅ 500 server error simulated — app error handling can be tested
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 4 — Block image requests for faster page load" classname="mocking.spec.js" time="1.44">
+<system-out>
+<![CDATA[✅ Page loaded without images. Blocked 0 image request(s)
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 5 — Stub: intercept and override specific JSON fields" classname="mocking.spec.js" time="1.719">
+<system-out>
+<![CDATA[🔀 Stubbed: title changed from "Original Title from server" to "STUBBED TITLE — Modified by Playwright"
+✅ Response fields were stubbed — role elevated to "admin" for testing
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 6 — Spy: observe requests without intercepting" classname="mocking.spec.js" time="2.161">
+<system-out>
+<![CDATA[✅ Spied on 1 request(s) — no interception, just observation
+   Main request: GET https://example.com/ → 200
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 7 — Simulate network delay (slow connection)" classname="mocking.spec.js" time="3.253">
+<system-out>
+<![CDATA[⏱️  Adding 800ms artificial delay to /api/slow-endpoint
+✅ Response arrived after 1112ms delay (expected ≥ 800ms)
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="mocking.spec.js" timestamp="2026-03-06T15:28:04.226Z" hostname="Mobile Chrome" tests="7" failures="0" skipped="0" time="15.248" errors="0">
+<testcase name="Mock 1 — Return fake JSON data instead of real API" classname="mocking.spec.js" time="2.079">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/users — returning fake data
+✅ API returned 3 fake users instead of any real data
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 2 — Simulate 404 Not Found error" classname="mocking.spec.js" time="5.688">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/posts/9999 — returning 404
+✅ 404 error correctly simulated — no real request was made
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 3 — Simulate 500 Internal Server Error" classname="mocking.spec.js" time="0.856">
+<system-out>
+<![CDATA[🔀 Intercepted: /api/data — returning 500
+✅ 500 server error simulated — app error handling can be tested
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 4 — Block image requests for faster page load" classname="mocking.spec.js" time="2.023">
+<system-out>
+<![CDATA[✅ Page loaded without images. Blocked 0 image request(s)
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 5 — Stub: intercept and override specific JSON fields" classname="mocking.spec.js" time="0.837">
+<system-out>
+<![CDATA[🔀 Stubbed: title changed from "Original Title from server" to "STUBBED TITLE — Modified by Playwright"
+✅ Response fields were stubbed — role elevated to "admin" for testing
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 6 — Spy: observe requests without intercepting" classname="mocking.spec.js" time="2.225">
+<system-out>
+<![CDATA[✅ Spied on 1 request(s) — no interception, just observation
+   Main request: GET https://example.com/ → 200
+]]>
+</system-out>
+</testcase>
+<testcase name="Mock 7 — Simulate network delay (slow connection)" classname="mocking.spec.js" time="1.54">
+<system-out>
+<![CDATA[⏱️  Adding 800ms artificial delay to /api/slow-endpoint
+✅ Response arrived after 839ms delay (expected ≥ 800ms)
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
